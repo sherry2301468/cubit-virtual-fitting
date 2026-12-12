@@ -1,0 +1,70 @@
+\chapter{Literature Review}\label{ch:litreview}
+
+% ---------------------------------------------------------------------
+\section{Introduction: The Fit Problem in Online Fashion}
+Buying clothes online asks shoppers to judge something they cannot see: how a garment will sit on their own body. Dimoka, Hong and Pavlou~\cite{dimoka2012} describe this as product uncertainty and show that it is a central reason online buyers hesitate and later regret purchases. The size label makes it worse: the same ``M'' means different measurements in different brands, which is why Zalando's size models treat each brand's sizing as its own variable~\cite{guigoures2018}. As a founder of a small clothing brand, I saw the result directly: customers chose a size from the chart, it did not fit, and each exchange meant a second courier trip that the brand paid for.
+
+Returns carry logistic, financial and environmental costs~\cite{cullinane2019}, so the useful question is what reduces them. A randomised field experiment by Gallino and Moreno~\cite{gallino2018} found that giving shoppers fit information lowered returns, and Yang and Xiong~\cite{yang2019} found in two large-scale field experiments that virtual fitting rooms increased customer satisfaction and reduced product returns. In contrast, Patel et al.~\cite{patel2025} analysed 496,365 items ordered by 75,707 customers and found that shoppers who used a questionnaire-based size finder were slightly \emph{more} likely to return items, although their customer lifetime value was higher. Showing fit, it seems, works better than asking about it. This chapter asks which technologies can show fit accurately, and where they fall short.
+
+Sources came from academic database searches, Google Scholar and web search (terms such as ``virtual try-on'' and ``size recommendation''), plus papers suggested by ChatGPT and Claude, each located on its publisher, DOI or arXiv page before use. They date from 2012 to 2025, mostly from 2018 onward, and include peer-reviewed papers, recognised preprints and official documentation.
+
+% ---------------------------------------------------------------------
+\section{Real-Time Body Detection}
+Any system that shows a garment on a shopper must first find the body. This task, 2D human pose estimation, is now mature. Chen et al.~\cite{chen2025} review 68 real-time, single-camera systems, concluding that the central design problem is balancing accuracy against speed. RTMPose~\cite{jiang2023}, an arXiv preprint, reaches 75.8 AP on COCO at over 90 frames per second on a desktop CPU. BlazePose~\cite{bazarevsky2020}, the model behind MediaPipe, tracks 33 keypoints at over 30 frames per second on a Pixel~2 phone but reports no COCO score. I treat these figures with caution: each was measured on different hardware, so none shows how a model behaves in a browser on a shopper's own phone. This project therefore compares them on the same device. All of them output joints, not body dimensions: pixels are not centimetres. Detection can guide a capture and track a shopper live, but it cannot size anyone on its own.
+
+% ---------------------------------------------------------------------
+\section{From Body to Measurements}
+To recommend a size, a system needs the body's shape in real units. Mohammedkhan et al.~\cite{mohammedkhan2025} review 47 studies that estimate body measurements from images and find that hybrid deep-learning models are the most accurate, yet a simple regression on height and weight is competitive with some deep models. Camera-based approaches must therefore beat this baseline, not assume they do.
+
+The core obstacle is scale: a single camera cannot separate a tall person far away from a short person close up, and height errors reach 6--7~cm for unconstrained photos~\cite{mohammedkhan2025}. BMnet~\cite{ruiz2022} adds known height and weight to front and side silhouettes, but is weaker on rare body shapes. MeasureNet~\cite{choudhary2023} was evaluated on 1,200 participants and found that predicting measurements directly beat measuring a fitted 3D body, but it targeted waist and hip measurements for health monitoring, not the chest, shoulder and length measurements that decide garment fit. Most studies in~\cite{mohammedkhan2025} are tested only on their own data. In my view this is the weakest point in the field for fashion: measurement accuracy is rarely validated against tape measures for choosing a garment size.
+
+% ---------------------------------------------------------------------
+\section{Garment Drape and the Missing Variable: Size}
+Once a body is available, the garment must be placed on it, and the literature splits into two families. Image-based try-on generates a picture of the shopper wearing the item. Song et al.~\cite{song2024} show how far these methods have come but note that artefacts in the generated images still hinder practical use. They optimise realism, not size: the garment is warped to fit whatever body is in the photo.
+
+The second family drapes a 3D garment on a 3D body, which can represent fit but is expensive. TailorNet~\cite{patel2020} predicts clothing from body shape, pose and style over 1,000 times faster than physics simulation, but only within the range it was trained on. HOOD~\cite{grigorev2023} generalises further, including to changes in garment size and material, but is released as research code. Garment size, as a labelled input such as S, M or L, is almost never modelled. SIZER~\cite{tiwari2020} is the exception: its authors captured about 2,000 scans of 100 people wearing garments in different sizes, and state that before their work no method could predict clothing deformation as a function of garment size. Even SIZER covers only casual garments and is licensed for research only.
+
+Fabric is a second, quieter problem. Simulation is only as good as its material settings, and Power~\cite{power2013} found that converting laboratory fabric measurements into simulator parameters varied significantly between methods. Small brands rarely know more than a stretch percentage, so a size-accurate preview must simulate every size separately and state fabric uncertainty as a limitation, not claim precision it cannot verify.
+
+% ---------------------------------------------------------------------
+\section{Live AR Try-On}
+Live try-on shows the garment on the shopper through the camera. No survey of it was found, so this section draws on primary studies and product documentation. Snap's Lens Studio~\cite{snap2026} combines 3D body tracking, a body mesh and cloth simulation on a phone, but its documentation explains that the garment changes size based on the user's body. A 2025 paper by Wu, Shen and Igarashi~\cite{wu2025} renders loose garments live at about 10 frames per second on a standard PC, but trains a separate network for each garment.
+
+The pattern is clear: live systems succeed by making the garment fit the person, which hides whether a size is wrong. Shoppers do use AR to judge size: Baytar, Chung and Shin~\cite{baytar2020} found that participants could choose the right size of a dress with AR but struggled to judge fit at the bust, waist and hips, partly because the AR image was two-dimensional. I find this the most interesting tension in the review: the technology shoppers find most convincing is currently the least honest about fit.
+
+% ---------------------------------------------------------------------
+\section{Size Recommendation}
+The final step is telling the shopper which size to buy. Deldjoo et al.~\cite{deldjoo2023} identify size recommendation as a core task in fashion recommender systems, and the strongest industrial results come from learning on purchase data. Guigour\`es et al.~\cite{guigoures2018} model which size each customer kept or returned across brands, but this depends on large purchase histories, which a new or small brand lacks, a cold-start problem the reviews name as data sparsity~\cite{deldjoo2023}. Questionnaire tools avoid the need for history but, as~\cite{patel2025} showed, do not reliably reduce returns. A further issue is confidence: many recommenders output a single size, yet a shopper needs to know how certain it is. Guo et al.~\cite{guo2017} showed that modern neural networks are often poorly calibrated, meaning their stated confidence does not match how often they are right. A recommendation built on measurements and drape, not history, could serve small brands from the first order, but only if its confidence is honest.
+
+% ---------------------------------------------------------------------
+\section{Critical Discussion and Research Gap}\label{sec:gap}
+Reading across the five areas, three tensions repeat. The first is appearance against fit: the most realistic and engaging methods, image and live try-on, adapt the garment to the body and so hide size. The second is benchmark against real-world accuracy: pose models are compared on benchmark accuracy measured on different hardware~\cite{chen2025} and measurement models mostly on their own data~\cite{mohammedkhan2025}, while very few are tested against tape measures and real garments. The third is speed against realism: physics is accurate but slow, and learned drape models are fast but narrow~\cite{patel2020}. Each area has solved part of the problem, but the parts are rarely evaluated together, and almost never with garment size as the variable that matters. Table~\ref{tab:gaps} lists each gap, its evidence and the project's response.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+\textbf{Gap in the literature} & \textbf{Evidence} & \textbf{How this project responds} & \textbf{Commitment}\\
+\midrule
+Pose benchmarks not comparable for browser use & \cite{chen2025,jiang2023,bazarevsky2020} & Own test of MediaPipe vs RTMPose on the same device and videos & Built and evaluated\\
+Scale ambiguity from a single camera & \cite{mohammedkhan2025,ruiz2022} & Shopper's real height fixes the twin's scale & Built and evaluated\\
+Measurements rarely validated for garment fitting & \cite{mohammedkhan2025,choudhary2023} & Tape-measured volunteers; camera vs questionnaire baseline & Built and evaluated\\
+Size rarely an input to drape & \cite{patel2020,tiwari2020} & Every size pre-draped separately on the body twin & Built and evaluated\\
+Physics too slow for interactive use & \cite{patel2020,grigorev2023} & Offline simulation, live blending in the browser & Built and evaluated\\
+Live try-on resizes garments to the body & \cite{snap2026,wu2025,baytar2020} & Live view keeps each size's geometry; only pose follows the camera & Built; evaluated for frame rate, alignment and user rating\\
+Cold start for small brands & \cite{guigoures2018,deldjoo2023} & Recommendation from measurements and drape, no purchase history & Built and evaluated\\
+Confidence not calibrated & \cite{guo2017} & Calibrated fit probability, reported with expected calibration error & Built; evaluated with caution (small sample)\\
+Fabric parameters unknown & \cite{power2013} & Brand stretch percentage and fabric presets, calibrated with a stretch test on two garment types & Built; accuracy stated as a limitation\\
+Realistic live cloth dynamics & \cite{grigorev2023} & Not addressed & Future work\\
+\bottomrule
+\end{tabularx}
+\caption{Gaps identified and how this project responds}
+\label{tab:gaps}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Conclusion}
+Taken together, each stage of a virtual fitting system now works in isolation: bodies can be tracked live~\cite{jiang2023,bazarevsky2020}, measurements estimated from photos~\cite{mohammedkhan2025}, garments draped in 3D~\cite{patel2020,grigorev2023,tiwari2020} and sizes recommended from data~\cite{guigoures2018,deldjoo2023}. However, the evidence for \emph{fit} is weaker than it appears: measurement methods are rarely validated for clothing, draping methods rarely treat size as an input, and live try-on resizes the garment to the body. In my view the most promising direction is to keep the physics offline, where it can be accurate, and use real-time tracking only to pose a garment whose size is already fixed.
+
+No system reviewed here connects camera-based body measurement, size-specific 3D drape and a live view that keeps each size's true dimensions, and evaluates the result against tape measures and real try-on for brands without purchase history. This project addresses that gap. It will build a web application that creates a measured 3D body twin scaled by the shopper's real height, pre-drapes each garment size offline, shows the chosen size live through the camera and recommends a size with calibrated confidence, evaluated against a questionnaire baseline and the brand's size chart. Learned cloth dynamics, laboratory fabric testing, a native app, a Shopify app and commercial features such as a fit guarantee are beyond scope. Chapter~\ref{ch:method} explains how it will be built and tested.

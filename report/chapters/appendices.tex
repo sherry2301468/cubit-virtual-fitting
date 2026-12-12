@@ -1,0 +1,68 @@
+% =====================================================================
+\chapter{Project Plan (Gantt Chart)}\label{app:gantt}
+Figure~\ref{fig:gantt} shows the five work packages, their tasks, milestones and dependencies over 24 weeks. Weeks 13--24 assume a 12-week second semester and will be fixed once its dates are confirmed.
+
+\begin{figure}[htbp]
+\centering
+\begin{ganttchart}[
+    hgrid, vgrid,
+    x unit=0.40cm, y unit chart=0.5cm,
+    title label font=\tiny,
+    bar/.append style={fill=navy!70},
+    group/.append style={fill=accent},
+    milestone/.append style={fill=accent},
+    bar label font=\footnotesize, group label font=\footnotesize\bfseries, milestone label font=\footnotesize\itshape
+  ]{1}{24}
+  \gantttitle{Week}{24}\\
+  \gantttitlelist{1,...,24}{1}\\
+  \ganttgroup{WP1 Research and requirements}{1}{10}\\
+  \ganttbar{Literature review, competitor review}{1}{10}\\
+  \ganttgroup{WP2 Design, ethics, proofs of concept}{7}{12}\\
+  \ganttbar{Architecture and ethics approval}{7}{12}\\
+  \ganttbar{Spikes: pose comparison, shirt in 3 sizes}{9}{12}\\
+  \ganttmilestone{M1 Portfolio submitted}{12}\\
+  \ganttgroup{WP3 Core build}{13}{20}\\
+  \ganttbar{Sprints 1--2: capture, twin, measurements}{13}{16}\\
+  \ganttbar{Sprints 3--4: garment pipeline, live view}{17}{20}\\
+  \ganttmilestone{M2 Working pipeline}{20}\\
+  \ganttgroup{WP4 Recommendation and brand side}{21}{22}\\
+  \ganttbar{Sprint 5: recommendation, garment input}{21}{22}\\
+  \ganttgroup{WP5 Evaluation and reporting}{23}{24}\\
+  \ganttbar{Sprint 6: volunteer study, report, demo}{23}{24}\\
+  \ganttmilestone{M3 Final report and expo}{24}
+\end{ganttchart}
+\caption{Project Gantt chart (weeks 1--24)}
+\label{fig:gantt}
+\end{figure}
+
+% =====================================================================
+\chapter{GitHub Repository and Commit Evidence}\label{app:github}
+Repository: \githuburl
+
+\begin{figure}[htbp]
+\centering
+\IfFileExists{figures/github-commits.png}{\includegraphics[width=\textwidth]{figures/github-commits.png}}{\ph{Insert screenshot of the GitHub commit history here}}
+\caption{GitHub commit history}
+\label{fig:commits}
+\end{figure}
+
+% =====================================================================
+\chapter{Ethics Application Confirmation}\label{app:ethics}
+\begin{tabularx}{\textwidth}{>{\bfseries}l X}
+\toprule
+Ethics application number & \ethicsnumber \\
+Status & Submitted; receipt confirmed by the Institutional Review Board on 21 November 2026; approval pending as of 12 December 2026 \\
+Project title & \projecttitle \\
+Student & \studentname{} (\studentid) \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent Documents submitted with the application: Participant Information Sheet; Consent Form; Research Participant Debrief Form; Materials (brand owner interview guide, online shopper questionnaire, prototype testing questionnaire with the System Usability Scale). An amendment covering camera capture, the live view and garment try-on will be submitted before any data collection.
+
+\bigskip
+\begin{figure}[htbp]\centering
+\IfFileExists{figures/ethics-confirmation.png}{\includegraphics[width=0.9\textwidth]{figures/ethics-confirmation.png}}{\ph{Insert the ethics application confirmation here}}
+\caption{IRB confirmation of receipt, application reference 112 (21 November 2026)}
+\label{fig:ethics}
+\end{figure}

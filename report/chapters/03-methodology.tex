@@ -1,0 +1,98 @@
+\chapter{Methodology}\label{ch:method}
+
+% ---------------------------------------------------------------------
+\section{Research Approach}
+This project is primary, mixed-methods design science research~\cite{peffers2007}. A web-based virtual fitting system is built as an artefact and evaluated against defined objectives, so the build is the method and the evaluation is the evidence. Quantitative measures (measurement error, frame rate, agreement between predicted and perceived fit) are combined with volunteers' qualitative ratings of fit at each body area. Primary data are collected because the evaluation compares simulated fit with how real wearers experience real garments.
+
+A survey or purely experimental study would produce no artefact on which to test the design, and software development without structured evaluation would not show that the gaps in Chapter~\ref{ch:litreview} are addressed.
+
+% ---------------------------------------------------------------------
+\section{Candidate Methods}
+Five realistic ways of helping a shopper judge fit online were considered. They are compared on four criteria drawn from Chapter~\ref{ch:litreview}: whether the result shows fit by size, whether it runs live on ordinary phones, whether a brand can adopt it with little effort, and whether it can be licensed commercially. Questionnaire size finders are simple, but asking about fit reduces returns less than showing it~\cite{gallino2018,patel2025}. Live AR try-on shows fit visually, but current systems adapt the garment to the user's body, so a wrong size can look correct. Learned drape models are fast but are largely research code and rarely take garment size as an input. Live physics simulation is realistic but computationally expensive~\cite{patel2020}, and even the real-time neural try-on of Wu et al.~\cite{wu2025} reaches only about 10 frames per second on a standard PC. The fifth option combines offline physics with a live display.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Option} & \textbf{Description} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Suitability}\\
+\midrule
+A. Questionnaire size finder & Recommends a size from answers about the body & Simple; runs on any device & No visual fit; limited evidence of fewer returns & Low as the main method; kept as the basic tier\\
+B. Live AR try-on with garment resizing & Fits the garment to the tracked body & Fast; works on phones & Hides poor fit by resizing the garment & Medium for appearance, Low for fit\\
+C. Learned drape models & A network predicts the draped garment & Fast once trained & Research code, not packaged for browsers; size rarely a labelled input & Low to Medium for now\\
+D. Live cloth physics & Simulates fabric every frame & Realistic movement & Computationally expensive; not yet browser-ready & Low; future work\\
+E. Offline per-size drape, live pose-driven display (proposed) & Each size simulated once on the shopper's body twin, then posed live & Size-true geometry; light live stage & No live cloth movement; depends on fabric calibration & High: fits all four criteria\\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of candidate methods}
+\label{tab:methods}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Chosen Method and Justification}
+Option E is chosen. The shopper provides their height and either a camera capture or questionnaire answers, and a 3D body twin is fitted and scaled to real units. Each garment size is then simulated on the twin offline, and in the browser the live camera pose drives the twin's skeleton while the matching pre-simulated size is shown with fit indicators and a size recommendation. This directly addresses the gaps in Chapter~\ref{ch:litreview}: scale ambiguity, size rarely being an input to drape, and live try-on that hides fit by resizing. The central requirement is that the shopper sees the chosen size on themselves, live, with its real fit.
+
+The system is a web application rather than a native app, because shoppers can open a link without installing anything and brands can embed it. Quality adapts to the device in three tiers: a basic tier (questionnaire and static view), a standard tier (live mirror) and a premium tier (higher quality where the hardware allows).
+
+The main limitations and mitigations are as follows. Fabric behaviour will be approximated, so each fabric is calibrated against a stretch test and one garment is completed before a second. Camera measurements are uncertain, so real height fixes the scale and uncertainty is shown to the user. Live cloth movement and the other out-of-scope items in Section~1.5 are left as future work, so that every claim corresponds to something I build.
+
+% ---------------------------------------------------------------------
+\section{Tools, Data and Development Process}
+\textbf{Tools.} The live view is built in JavaScript with Three.js. MediaPipe provides body landmarks, MHR provides the body twin, and Blender runs the offline cloth simulation. These were chosen because they are free to use, which matters for a student project, and because MediaPipe runs in the browser; their licences will be checked before any commercial use. It will be compared with other pose models on the same devices.
+
+\textbf{Garment pipeline.} For each size, a garment specification gives flat dimensions (chest, shoulder, sleeve, length, hem) and the fabric's stretch percentage. The garment is generated at each size, a virtual stretch test calibrates the simulator to the real fabric, and each size is draped on the body twin. Ease and fabric stretch at the key points become snug, good or loose labels.
+
+\textbf{Data.} No existing dataset is relied on for evaluation. The data are tape measurements from volunteers, their fit ratings, and two garment types in three sizes each: a ribbed knit henley, which is a demanding case, and a less stretchy garment.
+
+\textbf{Process.} Development follows Agile sprints with version control on GitHub (Appendix~\ref{app:github}).
+
+% ---------------------------------------------------------------------
+\section{Evaluation Plan}
+Evaluation uses 20 to 30 adult volunteers and test garments only, as planned in the ethics application, and compares the system with a questionnaire baseline and the brand's size chart, as the research question requires. Each volunteer is measured with a tape, uses the system, and then tries the real garment sizes, rating the fit at each body area. Following the submitted testing protocol, each volunteer chooses a size first with the size chart and then with Cubit, rating their confidence each time, and completes the System Usability Scale~\cite{brooke1996}. Table~\ref{tab:evaluation} maps each activity to an objective. Success criteria are initial and will be refined after a small pilot; results will be reported with confidence intervals and the limits of a small sample stated.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Objective} & \textbf{Evaluation activity} & \textbf{Measure / metric} & \textbf{Success criterion}\\
+\midrule
+O1: Scaled body measurements & Compare system and questionnaire measurements with tape measurements & Mean absolute error (cm) per measurement & Reported per measurement and compared with the figures in Chapter~\ref{ch:litreview}\\
+O2: Size-aware fit simulation & Volunteers wear the real sizes and rate fit by area & Agreement between predicted and rated fit labels (\%) & At least 70\% agreement\\
+O3: Live size-true mirror & Same-device tests on several phones, including MediaPipe versus RTMPose & Frames per second and delay per tier & About 30 frames per second on the standard tier\\
+O4: Size recommendation & Compare the recommendation and the brand's size chart with the sizes tried & Agreement with the best-fitting size; confidence calibration; shopper confidence (7-point scale) and System Usability Scale score & Reported with a confidence interval\\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation plan mapped to objectives}
+\label{tab:evaluation}
+\end{table}
+
+% ---------------------------------------------------------------------
+\section{Ethical, Legal, Social and Professional Considerations}
+An ethics application has been submitted under number 112 and is awaiting approval; no data will be collected until it is approved. Volunteers give informed consent, take part voluntarily and may withdraw at any time. Camera processing happens on the device, nothing is uploaded or stored, and any capture photo is deleted once measurements are taken. Only the measurements and ratings needed for the evaluation are kept, without names, in line with UK GDPR and Egypt's Personal Data Protection Law (No.~151 of 2020), as stated in the ethics application. Before any data collection, the application will be amended to cover camera capture, the live mode and the try-on of test garments with fit ratings, because the submitted materials state that no photos or video are collected and that measurements are self-taken.
+
+Legally, the copyright of the project belongs to Coventry University, so commercial use will be checked with the university first, and the licences of all components will be verified. Professionally, I follow the BCS Code of Conduct. Socially, the system should work across different body shapes and be honest about its uncertainty, so confidence is shown rather than hidden.
+
+% ---------------------------------------------------------------------
+\section{Risks and Mitigation}
+The main risks are technical accuracy and time. Table~\ref{tab:risks} gives each risk with its likelihood, impact and mitigation.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{X c c X}
+\toprule
+\textbf{Risk} & \textbf{Likelihood} & \textbf{Impact} & \textbf{Mitigation}\\
+\midrule
+Knit stretch is hard to simulate accurately & H & H & Calibrate on a stretch test; validate one garment first; fall back to a less stretchy garment as the primary test\\
+Live mirror too slow on some phones & M & M & Adaptive tiers: weaker devices get the basic tier\\
+Camera measurement error & M & H & Real height fixes the scale; show uncertainty; allow questionnaire input\\
+Too few volunteers or garments & M & M & Report confidence intervals and state the limits of a small sample\\
+Browser support differs between devices & M & L & Fall back from WebGPU to WebGL; test on several devices\\
+Ethics approval update delayed & M & H & Submit the camera and live-mode wording early; use questionnaire input until approved\\
+Scope too large for the time & H & H & Finish one garment end to end first; keep extra features as future work\\
+\bottomrule
+\end{tabularx}
+\caption{Risk register}
+\label{tab:risks}
+\end{table}

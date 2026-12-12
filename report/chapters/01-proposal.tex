@@ -1,0 +1,54 @@
+\chapter{Project Proposal}\label{ch:proposal}
+
+% ---------------------------------------------------------------------
+\section{Background and Context}
+Online fashion shoppers must choose a size without trying the garment on. Fit uncertainty is a main reason they hesitate and return clothes~\cite{dimoka2012,cullinane2019}, and each exchange costs the brand twice in shipping. I saw this while running my own clothing brand, HAFEZ, where customers chose a size from the chart, found it did not fit as expected, and asked for an exchange. Field experiments show that giving shoppers fit information reduces returns~\cite{gallino2018,yang2019}, while questionnaire-based size finders do not~\cite{patel2025}.
+
+% ---------------------------------------------------------------------
+\section{Problem Statement and Research Gap}
+Shoppers cannot see how a size will fit their own body before they buy. Chapter~\ref{ch:litreview} shows that the technology exists only in separate pieces: measurement from photos is rarely validated for clothing~\cite{mohammedkhan2025}, drape models rarely treat size as an input~\cite{tiwari2020}, live try-on systems resize garments to the body~\cite{snap2026,wu2025}, and size recommenders need purchase histories that small brands lack~\cite{deldjoo2023}. No reviewed system brings these together and tests the result against real garments.
+
+% ---------------------------------------------------------------------
+\section{Aim, Objectives and Research Question}\label{sec:objectives}
+\noindent\textbf{Aim:} to design, build and evaluate Cubit, a web application that shows shoppers the size-accurate fit of a garment on their own body, live, and recommends a size with calibrated confidence.
+
+\begin{description}[leftmargin=3em,labelwidth=2.5em]
+  \item[O1:] Build a 3D body twin scaled by real height and measure its accuracy against tape measurements and a questionnaire baseline (week 16).
+  \item[O2:] Pre-drape three sizes of two garment types, with fabric calibrated on a stretch test, and validate predicted fit labels against volunteer ratings (week 20).
+  \item[O3:] Compare MediaPipe and RTMPose on the same devices, then build a live view where each size keeps its true dimensions at about 30 frames per second on the standard tier (week 20).
+  \item[O4:] Recommend a size with calibrated confidence and evaluate it with 20 to 30 volunteers against the brand's size chart (week 24).
+  \item[RQ1:] Does camera-based capture combined with size-specific 3D drape give more accurate body measurements and size choices than questionnaire input and size charts?
+\end{description}
+
+% ---------------------------------------------------------------------
+\section{Value and Beneficiaries}
+For \textbf{shoppers}, Cubit replaces guesswork from a size chart with a view of the real fit on their own body before they pay. For \textbf{clothing brands}, especially small ones without large order histories, it aims to reduce size-related exchanges and shipping costs and to make their store stand out. Academically, it contributes an integrated pipeline and an honest evaluation against tape measurements, real try-on and a size chart. Success means meeting the targets in O1 to O4.
+
+% ---------------------------------------------------------------------
+\section{Scope and Deliverables}
+\textbf{In scope:} a web application with adaptive device tiers, a body twin scaled by height, per-size garment and fabric fit simulation for two garment types, a live size-true mirror, and a calibrated size recommendation. \textbf{Out of scope (future work):} live cloth dynamics, learned drape models, laboratory fabric testing, a native app, a brand dashboard and a Shopify app. \textbf{Deliverables:} the working prototype, evaluation results and the final report.
+
+% ---------------------------------------------------------------------
+\section{Work Packages and Time Plan}
+The project runs over two semesters as five work packages. Discovery~1 covers research, design and two small proof-of-concept experiments; Discovery~2 builds and evaluates the system in six two-week sprints, riskiest parts first. No data is collected until ethics approval is granted. Weeks 13--24 assume a 12-week second semester and will be fixed once its dates are confirmed.
+
+\noindent\textbf{Milestones:} M1 portfolio submitted (week 12, 12 December 2026); M2 working pipeline (week 20); M3 final report and expo (week 24).
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm} l}
+\toprule
+\textbf{WP} & \textbf{Work package} & \textbf{Main tasks} & \textbf{Output} & \textbf{Weeks}\\
+\midrule
+WP1 & Research and requirements & Survey reading, synthesis matrix, literature review, competitor review & Chapter 2 & 1--10\\
+WP2 & Design, ethics and proofs of concept & Architecture, ethics approval (application 112 pending), spike 1 (pose model comparison), spike 2 (one shirt draped in three sizes) & Chapters 1 and 3; spike results & 7--12\\
+WP3 & Core build & Sprints 1--2: capture, body twin, measurements. Sprints 3--4: garment pipeline, fitting room, live view & Working pipeline & 13--20\\
+WP4 & Recommendation and brand side & Sprint 5: calibrated recommendation, garment input for brands & Complete prototype & 21--22\\
+WP5 & Evaluation and reporting & Sprint 6: volunteer study, analysis, final report, expo demo & Final report and demo & 23--24\\
+\bottomrule
+\end{tabularx}
+\caption{Work packages and time plan (see Appendix~\ref{app:gantt} for the Gantt chart)}
+\label{tab:wp}
+\end{table}
+
